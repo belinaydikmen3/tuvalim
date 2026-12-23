@@ -52,7 +52,9 @@ function titleFrom(input, fallback) {
 
 export function localIntent(input, widgets = [], selectedId = null, now = new Date()) {
   const text = normalize(input);
-  const target = findTarget(input, widgets, selectedId);
+  const explicitCreate = /^(?:bir\s+)?(?:yeni|baska|ikinci)\b/.test(text) ||
+    /^(?:bir\s+)?(?:not|liste|gorev listesi|alisveris listesi|grafik|saat|baglanti|geri sayim)\s+(?:ekle|olustur|koy|yaz)\b/.test(text);
+  const target = !selectedId && explicitCreate ? null : findTarget(input, widgets, selectedId);
   const edit = target && (/duzenle|iyilestir|degistir|ilerleme|ekle|buyut|kucult|reng|yap|tas[iı]|sil|kaldir/.test(text) || selectedId);
   if (target && /\b(sil|kaldir)\b/.test(text)) return { action: 'delete', targetId: target.id };
   if (!target && /\b(sil|kaldir|duzenle|iyilestir|buyut|kucult|tasi)\b/.test(text)) throw new Error('Önce değiştirmek istediğin kutuyu seç veya adını yaz.');

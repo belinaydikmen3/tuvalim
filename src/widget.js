@@ -35,15 +35,15 @@ export function validateWidget(widget) {
   if (!validators[type]()) throw new Error('Kutu verisi beklenen biçimde değil. İsteğini yeniden dene.');
   // Only known properties can reach the renderer.
   const fields = {
-    note: { text: data.text },
-    todo: { items: data.items?.map(item => ({ text: item.text, done: item.done })) },
-    countdown: { target: data.target, progress: data.progress, start: data.start },
-    clock: { zone: data.zone },
-    weather: { city: data.city },
-    link: { url: data.url, description: data.description },
-    chart: { values: data.values?.map(value => ({ label: value.label, value: value.value })) },
+    note: () => ({ text: data.text }),
+    todo: () => ({ items: data.items.map(item => ({ text: item.text, done: item.done })) }),
+    countdown: () => ({ target: data.target, progress: data.progress, ...(data.start ? { start: data.start } : {}) }),
+    clock: () => ({ zone: data.zone }),
+    weather: () => ({ city: data.city }),
+    link: () => ({ url: data.url, description: data.description }),
+    chart: () => ({ values: data.values.map(value => ({ label: value.label, value: value.value })) }),
   };
-  return { type, title: widget.title.trim(), color: widget.color, w: widget.w, h: widget.h, data: fields[type] };
+  return { type, title: widget.title.trim(), color: widget.color, w: widget.w, h: widget.h, data: fields[type]() };
 }
 function validZone(zone) {
   try { new Intl.DateTimeFormat('tr-TR', { timeZone: zone }); return true; } catch { return false; }

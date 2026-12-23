@@ -48,4 +48,6 @@ test('Düzenleme, silme, yerleştirme ve çakışma', () => {
   assert.equal(placed.x, 4);
   assert.equal(fits(placed, [existing]), true);
   assert.equal(fits({ ...placed, x: 1 }, [existing]), false);
+  const note = { ...golden[3].expected, id: 'not', x: 0, y: 2 };
+  assert.equal(localIntent('Not ekle: Yeni bir fikir', [note]).action, 'create');
 });
