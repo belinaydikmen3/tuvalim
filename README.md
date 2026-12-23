@@ -4,7 +4,7 @@ YZM301 18 Aralık dersi bonus ödevi, 2. kısım. Kullanıcı boş bir tuvalle b
 
 - **Canlı uygulama:** https://belinaydikmen3.github.io/tuvalim/
 - **GitHub:** https://github.com/belinaydikmen3/tuvalim
-- **Demo videosu:** YouTube liste dışı bağlantısı yayınlandıktan sonra eklenecek.
+- **Demo videosu:** https://youtu.be/6keXudjXWgg
 
 ## Kullanım
 
