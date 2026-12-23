@@ -1,0 +1,12 @@
+[
+  {"intent":"Final sınavıma 15 Ocak 2027 09:00 geri sayım koy","expected":{"type":"countdown","title":"Final sınavı","color":"purple","w":4,"h":2,"data":{"target":"2027-01-15T06:00:00.000Z","progress":false,"start":"2026-12-23T08:00:00.000Z"}}},
+  {"intent":"Yapılacaklarım: ders çalış, kitap oku, proje bitir","expected":{"type":"todo","title":"Yapılacaklarım","color":"green","w":4,"h":3,"data":{"items":[{"text":"ders çalış","done":false},{"text":"kitap oku","done":false},{"text":"proje bitir","done":false}]}}},
+  {"intent":"İstanbul hava durumu","expected":{"type":"weather","title":"İstanbul hava durumu","color":"blue","w":4,"h":2,"data":{"city":"İstanbul"}}},
+  {"intent":"Not ekle: Bugün küçük bir adım at.","expected":{"type":"note","title":"Notum","color":"yellow","w":4,"h":2,"data":{"text":"Bugün küçük bir adım at."}}},
+  {"intent":"Tokyo saat göster","expected":{"type":"clock","title":"Tokyo saati","color":"blue","w":4,"h":2,"data":{"zone":"Asia/Tokyo"}}},
+  {"intent":"GitHub bağlantısı https://github.com","expected":{"type":"link","title":"github.com","color":"pink","w":4,"h":2,"data":{"url":"https://github.com","description":"Hızlı erişim bağlantısı"}}},
+  {"intent":"Grafik: Pazartesi 3, Salı 5, Çarşamba 2","expected":{"type":"chart","title":"Veri grafiği","color":"purple","w":6,"h":3,"data":{"values":[{"label":"Pazartesi","value":3},{"label":"Salı","value":5},{"label":"Çarşamba","value":2}]}}},
+  {"intent":"Alışveriş listesi: süt ve ekmek","expected":{"type":"todo","title":"Alışveriş listem","color":"green","w":4,"h":3,"data":{"items":[{"text":"süt","done":false},{"text":"ekmek","done":false}]}}},
+  {"intent":"Yarın 10:00 geri sayım başlat","expected":{"type":"countdown","title":"Geri sayım","color":"purple","w":4,"h":2,"data":{"target":"2026-12-24T07:00:00.000Z","progress":false,"start":"2026-12-23T08:00:00.000Z"}}},
+  {"intent":"Pembe not ekle: Su içmeyi unutma","expected":{"type":"note","title":"Notum","color":"pink","w":4,"h":2,"data":{"text":"Su içmeyi unutma"}}}
+]

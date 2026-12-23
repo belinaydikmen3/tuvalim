@@ -1,0 +1,19 @@
+{
+  "name": "niyet-tuval",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/golden.test.js",
+    "dev": "npx http-server . -p 4173 -c-1",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "http-server": "^14.1.1"
+  }
+}
