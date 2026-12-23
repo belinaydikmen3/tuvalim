@@ -54,7 +54,11 @@ try {
   await caption('Kullanıcıya özel, tamamen boş tuval');
   await expect(page.locator('.widget')).toHaveCount(0);
   await wait(3500);
-  await create('Final sınavıma 15 Ocak 2027 09:00 geri sayım koy', 'Niyetten JSON kutu: önce önizleme, sonra onay');
+  await caption('Eksik bilgi varsa asistan soru sorar');
+  await request('Final sınavıma geri sayım koy');
+  await expect(page.getByText('Geri sayım hangi tarih ve saate kadar olsun?', { exact: false })).toBeVisible();
+  await wait(2500);
+  await create('15 Ocak 2027 09:00', 'Niyetten JSON kutu: önce önizleme, sonra onay');
   await create('Yapılacaklarım: ders çalış, kitap oku, proje bitir', 'İkinci kutu: etkileşimli görev listesi');
   await click(page.getByRole('checkbox', { name: 'ders çalış' }));
   await wait(1200);
@@ -113,5 +117,5 @@ try {
   await browser.close();
 }
 const recording = await page.video().path();
-execFileSync('ffmpeg', ['-y', '-i', recording, '-t', '85', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'tuvalim-demo.mp4'], { stdio: 'ignore' });
+execFileSync('ffmpeg', ['-y', '-i', recording, '-t', '95', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'tuvalim-demo.mp4'], { stdio: 'ignore' });
 console.log('Demo kaydı: tuvalim-demo.mp4');
