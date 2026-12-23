@@ -2,9 +2,19 @@ import { TYPES, validateWidget, place, fits, safeUrl } from './widget.js';
 import { generateIntent, MODEL } from './intent.js';
 
 const app = document.querySelector('#app');
-const prefix = 'niyet.v1.';
+const prefix = 'tuvalim.v1.';
+const previousPrefix = 'niyet.v1.';
 const read = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(prefix + key)) ?? fallback; } catch { return fallback; }
+  try {
+    const current = localStorage.getItem(prefix + key);
+    if (current !== null) return JSON.parse(current) ?? fallback;
+    const previous = localStorage.getItem(previousPrefix + key);
+    if (previous !== null) {
+      localStorage.setItem(prefix + key, previous);
+      return JSON.parse(previous) ?? fallback;
+    }
+    return fallback;
+  } catch { return fallback; }
 };
 const write = (key, value) => localStorage.setItem(prefix + key, JSON.stringify(value));
 let user = read('session', null);
@@ -16,6 +26,7 @@ let generation = 0;
 let messages = [];
 let key = '';
 let lastError = '';
+let clarification = '';
 const weatherCache = new Map();
 const examples = [
   'Final sınavıma 15 Ocak 2027 09:00 geri sayım koy',
@@ -60,17 +71,17 @@ function load() {
     } catch { return []; }
   });
   key = read('key.' + user.id, '');
-  pending = null; selected = null; busy = false; lastError = '';
+  pending = null; selected = null; busy = false; lastError = ''; clarification = '';
   messages = [{ role: 'assistant', text: 'Merhaba ' + user.name + '! Tuvaline ne eklemek istersin?' }];
 }
 function loginView() {
   app.innerHTML = `<main class="login-layout">
-    <section class="login-illustration"><div class="brand"><span class="brand-mark">✳</span> niyet<span class="brand-dot">.</span></div>
+    <section class="login-illustration"><div class="brand"><span class="brand-mark">✳</span> tuvalim<span class="brand-dot">.</span></div>
       <div class="login-story"><span class="eyebrow">KENDİ ALANINI OLUŞTUR</span><h1>Bir fikirle<br>başlar<span>.</span></h1><p>Gününü, hedeflerini ve aklındakileri tek bir yerde bir araya getir. Söyle, önizle, sabitle.</p>
       <div class="illustration" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="illustration-card ic-one"><b>✳</b><span>Fikirlerin</span><i></i><i></i></div><div class="illustration-card ic-two"><b>◷</b><span>Hedeflerin</span><strong>12:30</strong></div><div class="illustration-card ic-three"><b>✓</b><span>Günün</span><i></i><i></i><i></i></div></div></div>
       <small>YZM301 · AI-native tuval</small>
     </section>
-    <section class="login-form-area"><div class="login-form-wrap"><div class="mobile-brand brand"><span class="brand-mark">✳</span> niyet<span class="brand-dot">.</span></div>
+    <section class="login-form-area"><div class="login-form-wrap"><div class="mobile-brand brand"><span class="brand-mark">✳</span> tuvalim<span class="brand-dot">.</span></div>
       <span class="eyebrow">HOŞ GELDİN</span><h2>Tuvalin seni bekliyor.</h2><p>Kullanıcı adınla giriş yap ve kişisel alanını keşfet.</p>
       <form id="login-form"><label for="username">Kullanıcı adı</label><input id="username" autocomplete="username" placeholder="Örn. Belinay" required minlength="2" maxlength="40"><button class="primary login-submit" type="submit">Tuvalime gir <span>↗</span></button><p id="login-error" class="error-text" role="alert"></p></form>
       <div class="local-info"><span>⌁</span> Tuvalin bu tarayıcıda kullanıcı adına özel saklanır.</div>
@@ -86,7 +97,7 @@ function loginView() {
   });
 }
 function workspace() {
-  app.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Niyet ana sayfa"><span class="brand-mark">✳</span> niyet<span class="brand-dot">.</span></a><div class="top-title">Çalışma alanım</div><div class="top-actions"><button id="settings" class="outline small">⚙ <span>Ayarlar</span></button><div id="avatar" class="avatar"></div><button id="logout" class="outline small">Çıkış</button></div></header>
+  app.innerHTML = `<header class="topbar"><a class="brand" href="#" aria-label="Tuvalim ana sayfa"><span class="brand-mark">✳</span> tuvalim<span class="brand-dot">.</span></a><div class="top-title">Çalışma alanım</div><div class="top-actions"><button id="settings" class="outline small">⚙ <span>Ayarlar</span></button><div id="avatar" class="avatar"></div><button id="logout" class="outline small">Çıkış</button></div></header>
     <main class="workspace"><section class="canvas-section"><div class="canvas-heading"><div><p class="eyebrow">KİŞİSEL ÇALIŞMA ALANI</p><h1>Benim tuvalim<span>.</span></h1><p class="subtitle" id="canvas-caption"></p></div><div class="canvas-meta"><span class="save-indicator"><i></i> Yerel kayıt</span><span id="widget-count"></span></div></div>
     <div class="canvas-scroll"><div id="grid" class="grid" aria-label="Kişisel tuval"></div></div><div class="canvas-footer">⌘ &nbsp; Kutuları sürükle, köşeden boyutlandır ve kendi düzenini oluştur.</div></section>
     <aside class="assistant-panel"><div class="assistant-header"><div class="assistant-logo">✳</div><div><h2>Tuval asistanı</h2><p id="engine"></p></div></div><div id="conversation" class="conversation" aria-live="polite"></div>
@@ -95,7 +106,7 @@ function workspace() {
   document.querySelector('#avatar').textContent = user.name.slice(0, 1).toLocaleUpperCase('tr-TR');
   document.querySelector('#avatar').title = user.name;
   document.querySelector('#logout').onclick = () => {
-    generation++; localStorage.removeItem(prefix + 'session'); user = null; loginView();
+    generation++; localStorage.removeItem(prefix + 'session'); localStorage.removeItem(previousPrefix + 'session'); user = null; loginView();
   };
   document.querySelector('#settings').onclick = () => { document.querySelector('#api-key').value = key; document.querySelector('#settings-dialog').showModal(); };
   document.querySelector('#save-key').onclick = event => {
@@ -151,8 +162,8 @@ function renderSelection() {
   const area = document.querySelector('#selection');
   area.replaceChildren();
   const widget = widgets.find(item => item.id === selected);
-  if (widget) {
-    area.append(el('span', '', 'Düzenleniyor: ' + widget.title), button('×', 'icon-button', () => { selected = null; render(); }, 'Seçimi kaldır'));
+  if (clarification || widget) {
+    area.append(el('span', '', clarification ? 'Ek bilgi bekleniyor' : 'Düzenleniyor: ' + widget.title), button('×', 'icon-button', () => { selected = null; clarification = ''; render(); }, 'Seçimi kaldır'));
     area.classList.add('active');
   } else area.classList.remove('active');
   document.querySelector('#send').disabled = busy || Boolean(pending);
@@ -160,19 +171,26 @@ function renderSelection() {
 }
 async function submit() {
   const input = document.querySelector('#intent');
-  const request = input.value.trim();
-  if (!request || busy || pending) return;
+  const answer = input.value.trim();
+  if (!answer || busy || pending) return;
+  const request = clarification ? clarification + '\n' + answer : answer;
   const current = ++generation;
-  messages.push({ role: 'user', text: request });
+  messages.push({ role: 'user', text: answer });
   input.value = ''; busy = true; lastError = ''; render();
   try {
     const decision = await generateIntent(request, widgets, selected, key);
     if (current !== generation) return;
-    preview(decision);
+    if (decision.action === 'clarify') {
+      clarification = request;
+      messages.push({ role: 'assistant', text: decision.message });
+    } else {
+      clarification = '';
+      preview(decision);
+    }
   } catch (error) {
     if (current !== generation) return;
     lastError = error.message || 'Bir sorun oluştu. Yeniden dene.';
-    input.value = request;
+    input.value = answer;
   } finally {
     if (current === generation) { busy = false; render(); }
   }
@@ -238,7 +256,7 @@ function renderWidget(widget, isPreview) {
     const actions = el('div', 'widget-actions');
     actions.append(button('⠿', 'icon-button drag-handle', () => {}, 'Taşı'), button('✎', 'icon-button', () => {
       if (busy || pending) return;
-      selected = widget.id; render(); document.querySelector('#intent').focus();
+      selected = widget.id; clarification = ''; render(); document.querySelector('#intent').focus();
     }, widget.title + ' düzenle'), button('×', 'icon-button', () => { if (!busy && !pending) preview({ action: 'delete', targetId: widget.id }); }, widget.title + ' sil'));
     actions.querySelector('.drag-handle').onpointerdown = event => drag(event, widget, card, false);
     actions.querySelector('.drag-handle').onkeydown = event => keyboardMove(event, widget, false);
@@ -318,7 +336,7 @@ function keyboardMove(event, widget, resize) {
   if (fits(next, widgets)) { save(widgets.map(item => item.id === widget.id ? next : item)); render(); }
 }
 function drag(event, widget, card, resize) {
-  if (busy || pending || window.matchMedia('(max-width: 760px)').matches) return;
+  if (busy || pending) return;
   event.preventDefault();
   const handle = event.currentTarget;
   handle.setPointerCapture(event.pointerId);

@@ -85,10 +85,49 @@ test('Z9: bozuk API sonucu ve bağlantı hatası tuvali korur', async ({ page })
   await expect(page.getByRole('alert')).toContainText('kullanım sınırına');
   await expect(page.locator('.widget')).toHaveCount(1);
 });
+test('Eksik tarih isteği sohbet içinde tamamlanır', async ({ page }) => {
+  await page.goto('/');
+  await login(page, 'Sohbet testi');
+  await send(page, 'Final sınavıma geri sayım koy');
+  await expect(page.getByText('Geri sayım hangi tarih ve saate kadar olsun?', { exact: false })).toBeVisible();
+  await expect(page.locator('.widget')).toHaveCount(0);
+  await send(page, '15 Ocak 2027 09:00');
+  await expect(page.locator('.widget.preview')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Evet, sabitle' }).click();
+  await expect(page.locator('.widget-title')).toHaveText('Final sınavı');
+});
+test('Mobil tuvalde dokunarak taşıma ve boyutlandırma çalışır', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await login(page, 'Mobil test');
+  await create(page, 'Not ekle: mobil tuval');
+  const card = page.locator('.widget');
+  const drag = card.getByRole('button', { name: 'Taşı', exact: true });
+  const resize = card.getByRole('button', { name: 'Boyutlandır' });
+  await expect(drag).toBeVisible();
+  await expect(resize).toBeVisible();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  async function touchDrag(handle) {
+    await handle.scrollIntoViewIfNeeded();
+    const rect = await handle.boundingBox();
+    const x = Math.round(rect.x + rect.width / 2);
+    const y = Math.round(rect.y + rect.height / 2);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let dy = 11; dy <= 88; dy += 11) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  await touchDrag(drag);
+  await expect(card).toHaveCSS('grid-row-start', '2');
+  await touchDrag(resize);
+  await expect(card).toHaveCSS('grid-row-end', 'span 3');
+});
 test('Sabit tuval görsel snapshot testi', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('niyet.v1.session', JSON.stringify({ name: 'Görsel test', id: 'snapshot' }));
-    localStorage.setItem('niyet.v1.canvas.snapshot', JSON.stringify([
+    localStorage.setItem('tuvalim.v1.session', JSON.stringify({ name: 'Görsel test', id: 'snapshot' }));
+    localStorage.setItem('tuvalim.v1.canvas.snapshot', JSON.stringify([
       { id: '1', type: 'note', title: 'Günün notu', color: 'yellow', w: 4, h: 2, x: 0, y: 0, data: { text: 'Bugün küçük bir adım at.' } },
       { id: '2', type: 'todo', title: 'Yapılacaklarım', color: 'green', w: 4, h: 3, x: 4, y: 0, data: { items: [{ text: 'Proje bitir', done: true }, { text: 'Kitap oku', done: false }] } },
       { id: '3', type: 'chart', title: 'Haftalık çalışma', color: 'purple', w: 4, h: 3, x: 8, y: 0, data: { values: [{ label: 'Pzt', value: 3 }, { label: 'Sal', value: 5 }, { label: 'Çar', value: 2 }] } },

@@ -90,7 +90,7 @@ export function localIntent(input, widgets = [], selectedId = null, now = new Da
   let widget;
   if (/geri say|kalan sure|kac gun|sayac|countdown/.test(text)) {
     const date = parseDate(input, now);
-    if (!date) throw new Error('Geri sayım için bir tarih belirt. Örneğin “Final sınavıma 15 Ocak 2027 saat 09:00 geri sayım koy”.');
+    if (!date) return { action: 'clarify', message: 'Geri sayım hangi tarih ve saate kadar olsun? Örneğin 15 Ocak 2027, 09:00.' };
     const title = /final/.test(text) ? 'Final sınavı' : /dogum/.test(text) ? 'Doğum günü' : /sinav/.test(text) ? 'Sınav' : 'Geri sayım';
     widget = makeWidget('countdown', titleFrom(input, title), { target: date, progress: /ilerleme/.test(text), start: now.toISOString() });
   } else if (/yapilacak|gorev|todo|alisveris|liste/.test(text)) {
@@ -102,11 +102,11 @@ export function localIntent(input, widgets = [], selectedId = null, now = new Da
     widget = makeWidget('weather', city + ' hava durumu', { city });
   } else if (/grafik|chart|istatistik/.test(text)) {
     const values = [...input.matchAll(/([\p{L}\s]+?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)/gu)].map(match => ({ label: match[1].replace(/grafik|oluştur|göster|ekle/gi, '').trim().slice(0, 40) || 'Değer', value: Number(match[2].replace(',', '.')) }));
-    if (!values.length) throw new Error('Grafik için sayısal değerleri yaz. Örneğin “Grafik: Pazartesi 3, Salı 5, Çarşamba 2”.');
+    if (!values.length) return { action: 'clarify', message: 'Grafikte hangi değerleri göstereyim? Örneğin Pazartesi 3, Salı 5, Çarşamba 2.' };
     widget = makeWidget('chart', titleFrom(input, 'Veri grafiği'), { values });
   } else if (/https?:\/\/|baglanti|link/.test(text)) {
     const url = input.match(/https?:\/\/[^\s]+/i)?.[0];
-    if (!url) throw new Error('Bağlantının https:// ile başlayan adresini ekle.');
+    if (!url) return { action: 'clarify', message: 'Bağlantının https:// ile başlayan adresi nedir?' };
     widget = makeWidget('link', titleFrom(input, new URL(url).hostname), { url, description: 'Hızlı erişim bağlantısı' });
   } else if (/\bsaat\b|dunya saati|clock/.test(text)) {
     const zones = { londra: 'Europe/London', istanbul: 'Europe/Istanbul', ankara: 'Europe/Istanbul', tokyo: 'Asia/Tokyo', 'new york': 'America/New_York', paris: 'Europe/Paris', berlin: 'Europe/Berlin' };
@@ -125,7 +125,8 @@ export function localIntent(input, widgets = [], selectedId = null, now = new Da
 
 const schema = {
   type: 'object', properties: {
-    action: { type: 'string', enum: ['create', 'update', 'delete'] },
+    action: { type: 'string', enum: ['create', 'update', 'delete', 'clarify'] },
+    message: { type: 'string' },
     targetId: { type: 'string' },
     widget: { type: 'object', properties: {
       type: { type: 'string', enum: Object.keys(TYPES) }, title: { type: 'string' },
@@ -141,7 +142,11 @@ const schema = {
 };
 
 export function validateDecision(result, widgets) {
-  if (!result || !['create', 'update', 'delete'].includes(result.action)) throw new Error('Yapay zekâ geçerli bir işlem önermedi.');
+  if (!result || !['create', 'update', 'delete', 'clarify'].includes(result.action)) throw new Error('Yapay zekâ geçerli bir işlem önermedi.');
+  if (result.action === 'clarify') {
+    if (typeof result.message !== 'string' || !result.message.trim() || result.message.length > 500) throw new Error('Yapay zekâ geçerli bir soru oluşturmadı.');
+    return { action: 'clarify', message: result.message.trim() };
+  }
   if (result.action !== 'create' && !widgets.some(widget => widget.id === result.targetId)) throw new Error('İşlem yapılacak kutu bulunamadı.');
   const output = { action: result.action, targetId: result.targetId };
   if (result.action !== 'delete') output.widget = validateWidget(result.widget);
@@ -154,7 +159,7 @@ export async function generateIntent(input, widgets, selectedId, key, fetcher = 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const instructions = 'Türkçe kişisel tuval için JSON karar üret. Kullanıcı isteğini mevcut katalogla eşleştir. HTML/JS üretme. Tarihleri ISO 8601 olarak ver. note: text; todo: items[{text,done}]; countdown: target,start,progress; clock: zone (IANA); weather: city; link: url,description; chart: values[{label,value}]. w 3-12, h 2-6. Varsayılan 4x2, todo 4x3, chart 6x3. Renkler yellow,green,purple,blue,pink,white. Update için mevcut verileri koru; delete için targetId ver. Sadece gerçek kutu kimliği kullan. Seçili kutu varsa değişiklikler ona uygulanır.';
+    const instructions = 'Türkçe kişisel tuval için JSON karar üret. Kullanıcı isteğini mevcut katalogla eşleştir. HTML/JS üretme. Gerekli bilgi eksikse action=clarify ve Türkçe message alanıyla tek bir açıklayıcı soru sor; tarih veya veri uydurma. Tarihleri ISO 8601 olarak ver. note: text; todo: items[{text,done}]; countdown: target,start,progress; clock: zone (IANA); weather: city; link: url,description; chart: values[{label,value}]. w 3-12, h 2-6. Varsayılan 4x2, todo 4x3, chart 6x3. Renkler yellow,green,purple,blue,pink,white. Update için mevcut verileri koru; delete için targetId ver. Sadece gerçek kutu kimliği kullan. Seçili kutu varsa değişiklikler ona uygulanır.';
     const response = await fetcher('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
       method: 'POST', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },

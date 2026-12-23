@@ -2,7 +2,7 @@ import { chromium, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const url = process.argv[2] || 'https://belinaydikmen3.github.io/niyet-tuval/';
+const url = process.argv[2] || 'https://belinaydikmen3.github.io/tuvalim/';
 mkdirSync('artifacts', { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({
@@ -47,7 +47,7 @@ const create = async (text, explanation) => {
 };
 try {
   await page.goto(url, { waitUntil: 'networkidle' });
-  await caption('Niyet · YZM301 AI-native kişisel tuval');
+  await caption('Tuvalim · YZM301 AI-native kişisel tuval');
   await wait(3500);
   await page.getByLabel('Kullanıcı adı').pressSequentially('Belinay', { delay: 120 });
   await click(page.getByRole('button', { name: 'Tuvalime gir' }));
@@ -106,12 +106,12 @@ try {
   expect(await card.evaluate(node => [node.style.gridColumn, node.style.gridRow])).toEqual(before);
   await caption('Kutu içerikleri, konum ve boyutları korundu.');
   await wait(4500);
-  await caption('Niyet · ' + url);
+  await caption('Tuvalim · ' + url);
   await wait(4500);
 } finally {
   await context.close();
   await browser.close();
 }
 const recording = await page.video().path();
-execFileSync('ffmpeg', ['-y', '-i', recording, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'niyet-demo.mp4'], { stdio: 'ignore' });
-console.log('Demo kaydı: niyet-demo.mp4');
+execFileSync('ffmpeg', ['-y', '-i', recording, '-t', '85', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'tuvalim-demo.mp4'], { stdio: 'ignore' });
+console.log('Demo kaydı: tuvalim-demo.mp4');

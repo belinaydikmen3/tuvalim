@@ -1,9 +1,9 @@
-# Niyet — AI-native kişisel tuval
+# Tuvalim — AI-native kişisel tuval
 
 YZM301 18 Aralık dersi bonus ödevi, 2. kısım. Kullanıcı boş bir tuvalle başlar, doğal dilde ihtiyacını ifade eder ve önerilen kutuyu onaylayarak kişisel çalışma alanını oluşturur.
 
-- **Canlı uygulama:** https://belinaydikmen3.github.io/niyet-tuval/
-- **GitHub:** https://github.com/belinaydikmen3/niyet-tuval
+- **Canlı uygulama:** https://belinaydikmen3.github.io/tuvalim/
+- **GitHub:** https://github.com/belinaydikmen3/tuvalim
 - **Demo videosu:** YouTube liste dışı bağlantısı yayınlandıktan sonra eklenecek.
 
 ## Kullanım
@@ -11,9 +11,9 @@ YZM301 18 Aralık dersi bonus ödevi, 2. kısım. Kullanıcı boş bir tuvalle b
 1. Kullanıcı adınla giriş yap. İlk girişte tuval tamamen boştur.
 2. Asistana bir niyet yaz. Örnek: `Final sınavıma 15 Ocak 2027 09:00 geri sayım koy`.
 3. Önizlemeyi incele. **Evet, sabitle** kutuyu ekler, **Hayır** önizlemeyi kaldırır.
-4. Kutunun üstündeki taşıma tutamacıyla sürükle ve sağ alt köşeden boyutunu değiştir. Masaüstünde ok tuşlarıyla da taşıma veya boyutlandırma yapılabilir.
+4. Kutunun üstündeki taşıma tutamacıyla sürükle ve sağ alt köşeden boyutunu değiştir. Telefon ekranında tuval yatay kaydırılabilir. Tutamaçlara odaklanıp ok tuşlarıyla da taşıma veya boyutlandırma yapılabilir.
 5. Kalem simgesinden kutuyu seçip yeni istek yaz. Örnek: `İlerleme çubuğu ekle`. Silme simgesiyle veya doğal dil komutuyla kutuyu kaldır.
-6. Yenile veya çıkış yapıp tekrar giriş yap. Kutular, konum ve boyut bilgileriyle aynı tarayıcıda kalır.
+6. Yenile veya çıkış yapıp tekrar giriş yap. Kutular, konum ve boyut bilgileriyle aynı tarayıcıda kalır. Asistan gerekli bilgi eksikse soru sorar, sonraki yanıtınla kutuyu tamamlar.
 
 ### Gemini bağlantısı
 
@@ -79,8 +79,8 @@ AI bir bileşen seçer ve parametrelerini doldurur. Uygulama yalnızca kendi bil
 Node.js 20 veya üstü gerekir. Uygulamanın statik dosyaları doğrudan GitHub Pages üzerinde çalışır.
 
 ```bash
-git clone https://github.com/belinaydikmen3/niyet-tuval.git
-cd niyet-tuval
+git clone https://github.com/belinaydikmen3/tuvalim.git
+cd tuvalim
 npm ci
 npm run dev
 ```
@@ -100,12 +100,14 @@ npm run test:e2e
 | Test | Sonuç |
 | --- | --- |
 | `tests/golden.json` — 10 sabit niyet ve tam beklenen JSON tanımı | 10/10 başarılı |
-| Şema, güvenli URL, model/temperature, hatalar ve yerleşim | 4/4 başarılı |
+| Şema, güvenli URL, model/temperature, hatalar, yerleşim ve açıklayıcı sorular | 5/5 başarılı |
 | Playwright — Z1–Z7 uçtan uca akış | Başarılı |
 | Playwright — Z9 bozuk JSON ve API sınırı | Başarılı |
+| Playwright — eksik bilgiyle başlayan çok adımlı sohbet | Başarılı |
+| Playwright — mobil tuvalde dokunarak taşıma ve boyutlandırma | Başarılı |
 | Playwright — görsel snapshot | Başarılı |
 
-Toplam **17 test başarılı**. Gemini'nin gerçek ağ çağrısı için kişisel erişim anahtarı gerekir. Otomatik testler Gemini istek biçimini ve yanıt doğrulamasını kontrollü yanıtlarla, golden set ise yerel karar motorunu sabit tarih ve saat dilimiyle sınar. Görsel karşılaştırma Windows Chromium ortamında alınmıştır. Diğer platformda ilk referans gerekiyorsa `npm run test:e2e -- --update-snapshots` çalıştırılabilir.
+Toplam **20 test başarılı**. Gemini'nin gerçek ağ çağrısı için kişisel erişim anahtarı gerekir. Otomatik testler Gemini istek biçimini ve yanıt doğrulamasını kontrollü yanıtlarla, golden set ise yerel karar motorunu sabit tarih ve saat dilimiyle sınar. Görsel karşılaştırma Windows Chromium ortamında alınmıştır. Diğer platformda ilk referans gerekiyorsa `npm run test:e2e -- --update-snapshots` çalıştırılabilir.
 
 ## Zorunlu özellikler
 

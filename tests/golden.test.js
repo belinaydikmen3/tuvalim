@@ -51,3 +51,8 @@ test('Düzenleme, silme, yerleştirme ve çakışma', () => {
   const note = { ...golden[3].expected, id: 'not', x: 0, y: 2 };
   assert.equal(localIntent('Not ekle: Yeni bir fikir', [note]).action, 'create');
 });
+test('Eksik zorunlu bilgiler için açıklama kararı', () => {
+  assert.equal(localIntent('Final sınavıma geri sayım koy', [], null, now).action, 'clarify');
+  assert.equal(localIntent('Grafik oluştur', [], null, now).action, 'clarify');
+  assert.equal(localIntent('Bağlantı ekle', [], null, now).action, 'clarify');
+});
